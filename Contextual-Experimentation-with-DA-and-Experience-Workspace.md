@@ -164,9 +164,15 @@ The panel is already registered here; avoid duplicate entries.
 
 1. Open the page's feature workspace URL.
 2. Choose **Layout** or **Split view** so the WYSIWYG preview iframe exists.
-3. Open the tool selector and explicitly select **Contextual Experimentation**.
-4. Confirm the connection form displays the expected site, page, and branch.
-5. Enter an entitled Adobe IMS organization ID and select **Open experimentation**.
+3. Open **Panels** (or the older tool selector) and select **Contextual Experimentation**. If this pins a tab, select that tab to open it.
+4. On first use, confirm the connection form displays the expected site, page, and branch.
+5. Enter an entitled Adobe IMS organization ID and select **Open experimentation**. Updated builds reopen automatically with the remembered organization and current DA session.
+
+Automatic opening is introduced in
+[sudo-buddy/frescopa26#5](https://github.com/sudo-buddy/frescopa26/pull/5).
+Until it is merged and deployed, test it with `ref=auto-open-ce-in-da`.
+Older deployments prefill the organization but still require selecting
+**Open experimentation**.
 
 The organization ID must end in `@AdobeOrg` and use the organization's actual
 identifier. Do not copy a placeholder value or put identifiers/credentials in
@@ -194,9 +200,16 @@ It does not store tokens or place them in query strings.
 
 Only valid submitted organization IDs are remembered under
 `da:contextual-experimentation:ims-org` in origin-scoped localStorage.
-They prefill the next connection form; the panel does not automatically connect
-or activate anything. Submit another valid organization to replace the value.
-If storage is blocked or full, manual entry remains available.
+On builds with the automatic-opening update, reopening the panel uses the
+remembered organization and the current DA session without a connection click.
+The form remains available for first use or connection failure. Select
+**Change Adobe organization** to return to the form and submit a different
+organization. Older builds only prefill the form.
+
+The DA session does not determine which entitled Adobe organization to use.
+The first organization selection is still required. If storage is blocked or
+full, manual entry remains available. Automatic connection never creates,
+publishes, activates, or stops an experiment.
 
 Main and feature branches have separate origins. Users enter the organization
 once per origin/browser. Clearing browser site data removes the saved value.
@@ -215,7 +228,8 @@ Verify these independently:
 | Runtime | The preview uses the genuine installed engine and exposes its version/configuration. |
 | Preview transport | The panel receives a reply from the correct page/session, including on an uninstrumented page. |
 | Authentication | The production MFE renders for the entitled organization and backend requests succeed. |
-| Prefill | Reopening the panel restores the submitted organization without storing a token. |
+| Remembered connection | On updated builds, reload and reopen the panel: the MFE appears without another organization entry or connection click; tokens are not stored. Older builds only prefill. |
+| Organization switching | **Change Adobe organization** returns to the form and allows manual reconnection. |
 | Navigation/highlighting | Supported requests affect only the current site/page and clear their temporary outlines. |
 
 For a safe runtime check, select the **WYSIWYG preview frame** in browser
@@ -264,6 +278,7 @@ ingestion/reporting.
 | Preview does not respond | Use Layout/Split view; confirm the same branch/origin, loaded engine/bridge, and available sessionStorage. |
 | Authentication or backend denied | Confirm DA sign-in, organization entitlement, and actual backend status. Never fabricate successful data. |
 | Organization not prefilled | Check the origin/browser and localStorage availability; submit it once on the new origin. |
+| Connection form still appears after DA login | First use still requires an entitled organization. Confirm the automatic-opening update is deployed, the saved organization is valid, and the preview has initialized; check any connection error before retrying. |
 | `/config.json`, languages, nav, or footer missing | Resolve the site's real storefront/content prerequisites separately. They are not UI adapter fixes. |
 | Palette stylesheet/import-map errors | Diagnose the editor integration separately; do not bundle unrelated changes into the contextual UI. |
 | ProseMirror `TextSelection` warning | Trace upstream DA editor behavior; do not patch minified vendor code or `scripts/aem.js` to suppress it. |
